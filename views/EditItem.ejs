@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Item | The Tavern</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --sidebar-bg: #1a1a1a;
+            --accent: #a6511d;
+            --text-white: #ffffff;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg-dark); 
+            color: var(--text-white); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .edit-container {
+            background: var(--sidebar-bg);
+            padding: 40px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .edit-container h2 {
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 0.85rem; color: #ccc; }
+        .form-group input, .form-group select { 
+            padding: 12px; 
+            background: #222; 
+            border: 1px solid #444; 
+            color: white; 
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .current-img-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 1px solid var(--accent);
+        }
+
+        .btn-group { display: flex; gap: 15px; margin-top: 30px; }
+        
+        .save-btn { 
+            flex: 2; 
+            background: var(--accent); 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: 0.3s;
+        }
+
+        .cancel-btn { 
+            flex: 1; 
+            background: #444; 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 8px; 
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover { background: #8e4417; }
+        .cancel-btn:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+    <div class="edit-container">
+        <h2>Edit Menu Item</h2>
+        
+        <form action="/admin/update/<%= item.id %>" method="POST" enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input type="text" name="itemName" id="itemName" value="<%= item.name %>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="Espresso" <%= item.category === 'Espresso' ? 'selected' : '' %>>Espresso</option>
+                    <option value="Latte" <%= item.category === 'Latte' ? 'selected' : '' %>>Latte</option>
+                    <option value="Cold Brew" <%= item.category === 'Cold Brew' ? 'selected' : '' %>>Cold Brew</option>
+                    <option value="Bakery" <%= item.category === 'Bakery' ? 'selected' : '' %>>Bakery</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priceRegular">Price Regular (Rs.)</label>
+                <input type="number" name="priceRegular" id="priceRegular" value="<%= item.priceRegular %>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="priceLarge">Price Large (Rs.)</label>
+                <input type="number" name="priceLarge" id="priceLarge" value="<%= item.priceLarge %>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Current Image</label>
+                <img src="/images/<%= item.image %>" class="current-img-preview" alt="current item">
+                <label for="productImage">Upload New Image (Leave blank to keep current)</label>
+                <input type="file" name="productImage" id="productImage" accept="image/*">
+            </div>
+
+            <div class="btn-group">
+                <a href="/admin" class="cancel-btn">Cancel</a>
+                <button type="submit" class="save-btn">Update Item</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

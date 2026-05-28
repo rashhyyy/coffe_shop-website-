@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Menu | The Tavern</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --primary-orange: #c86b2e;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --border-color: #333;
+            --success-green: #2ecc71;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-bar .logo {
+            color: var(--primary-orange);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary-orange);
+            color: white;
+        }
+
+        .manage-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Header & Filter Styles */
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-pill.active, .filter-pill:hover {
+            background: var(--primary-orange);
+            color: white;
+            border-color: var(--primary-orange);
+        }
+
+        .btn-add {
+            background-color: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover { transform: translateY(-2px); }
+
+        /* Table Design */
+        .table-wrapper {
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; background: rgba(255, 255, 255, 0.02); padding: 18px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+        td { padding: 15px 18px; border-bottom: 1px solid #2a2a2a; }
+
+        .product-cell { display: flex; align-items: center; gap: 15px; }
+        .product-cell img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; }
+
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; background: rgba(46, 204, 113, 0.1); color: var(--success-green); }
+
+        .actions { display: flex; gap: 12px; }
+        .btn-icon { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; }
+        .btn-edit:hover { color: #3498db; }
+        .btn-delete:hover { color: #e74c3c; }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--card-bg); padding: 30px; border-radius: 15px; width: 400px; border: 1px solid var(--border-color); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-muted); }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 6px; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <div class="logo">
+            <i class="fas fa-seedling"></i> THE ZESTORA
+        </div>
+        <div class="nav-links">
+            <a href="/admin">Dashboard</a>
+            <a href="/ManageMenu" class="active">Manage Menu</a>
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <div class="manage-container">
+        <header class="menu-header">
+            <div>
+                <h1>Manage Menu</h1>
+                <p style="color: var(--text-muted);">View and filter your shop items</p>
+            </div>
+            <button class="btn-add" onclick="toggleModal(true)">+ Add New Item</button>
+        </header>
+
+        <div class="category-filters">
+            <div class="filter-pill active" onclick="filterMenu('All', this)">All Items</div>
+            <div class="filter-pill" onclick="filterMenu('Espresso', this)">Espresso</div>
+            <div class="filter-pill" onclick="filterMenu('Latte', this)">Latte</div>
+            <div class="filter-pill" onclick="filterMenu('Cold Brew', this)">Cold Brew</div>
+            <div class="filter-pill" onclick="filterMenu('Bakery', this)">Bakery</div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="menuTable">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price (LKR)</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof menuItems !== 'undefined' && menuItems.length > 0) { %>
+                        <% menuItems.forEach(item => { %>
+                            <tr class="menu-item-row" data-category="<%= item.category %>">
+                                <td>
+                                    <div class="product-cell">
+                                        <img src="/images/<%= item.image %>" alt="item">
+                                        <span><%= item.name %></span>
+                                    </div>
+                                </td>
+                                <td><%= item.category %></td>
+                                <td>Rs. <%= item.priceRegular %></td>
+                                <td><span class="badge">Available</span></td>
+                                <td class="actions">
+                                    <button class="btn-icon btn-edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon btn-delete"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="addItemModal">
+        <div class="modal-content">
+            <h3>Add New Product</h3>
+            <form action="/admin/add-item" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" name="itemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category">
+                        <option>Espresso</option>
+                        <option>Latte</option>
+                        <option>Cold Brew</option>
+                        <option>Bakery</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price (LKR)</label>
+                    <input type="number" name="priceRegular" required>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" name="productImage" accept="image/*" required>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" onclick="toggleModal(false)" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">Cancel</button>
+                    <button type="submit" class="btn-add">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Function to filter the table rows
+        function filterMenu(category, element) {
+            // Update active pill styling
+            document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
+            element.classList.add('active');
+
+            const rows = document.querySelectorAll('.menu-item-row');
+            
+            rows.forEach(row => {
+                const itemCategory = row.getAttribute('data-category');
+                if (category === 'All' || itemCategory === category) {
+                    row.style.display = 'table-row';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleModal(show) {
+            document.getElementById('addItemModal').style.display = show ? 'flex' : 'none';
+        }
+    </script>
+</body>
+</html>

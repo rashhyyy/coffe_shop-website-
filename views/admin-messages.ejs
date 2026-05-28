@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Customer Messages</title>
+    <style>
+        body { font-family: sans-serif; background: #1a0f0a; color: white; padding: 50px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #444; padding: 12px; text-align: left; }
+        th { background: #a6511d; }
+        tr:nth-child(even) { background: #26160e; }
+    </style>
+</head>
+<body>
+    <h2>Customer Inquiry Inbox</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Subject</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% messages.forEach(msg => { %>
+                <tr>
+                    <td><%= msg.created_at.toLocaleString() %></td>
+                    <td><%= msg.name %></td>
+                    <td><%= msg.email %></td>
+                    <td><%= msg.subject %></td>
+                    <td><%= msg.message %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Messages | The Tavern</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #a6511d;
+            --bg-dark: #121212;
+            --sidebar-bg: #1a1a1a;
+            --card-bg: #1e1e1e;
+            --text-gray: #b3b3b3;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-dark); color: white; display: flex; }
+
+        /* Sidebar Styling (Matching your Dashboard) */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            padding: 30px 20px;
+            position: fixed;
+        }
+        .logo { color: var(--primary-orange); font-weight: 800; font-size: 1.5rem; margin-bottom: 50px; display: flex; align-items: center; gap: 10px; }
+        .nav-links { list-style: none; }
+        .nav-links li { margin-bottom: 15px; }
+        .nav-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { background: var(--primary-orange); color: white; }
+
+        /* Main Content */
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 40px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2rem; }
+
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border); }
+        .stat-card h3 { color: var(--text-gray); font-size: 0.9rem; margin-bottom: 10px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 600; }
+
+        /* Messages Table */
+        .table-container { background: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid var(--border); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { color: var(--text-gray); font-size: 0.85rem; padding: 15px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+        
+        .subject-tag { color: var(--primary-orange); font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 5px; }
+        .msg-text { color: var(--text-gray); line-height: 1.4; max-width: 400px; }
+        .actions-btn { background: none; border: none; color: var(--text-gray); cursor: pointer; transition: 0.3s; }
+        .actions-btn:hover { color: #ff4444; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-seedling"></i> THE TAVERN</div>
+        <ul class="nav-links">
+            <li><a href="/admin"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="/ManageMenu"><i class="fas fa-coffee"></i> Manage Menu</a></li>
+            <li><a href="/orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+            <li><a href="/admin/customers" class="active"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+            <li style="margin-top: 50px;"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <h1>Customer Feedback</h1>
+                <p style="color: var(--text-gray)">View and manage messages from the contact page.</p>
+            </div>
+            <div class="user-profile" style="text-align: right;">
+                <p><strong>Rush Gamage</strong></p>
+                <p style="font-size: 0.8rem; color: var(--text-gray)">Store Manager</p>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Messages</h3>
+                <div class="value"><%= messages.length %></div>
+            </div>
+            <div class="stat-card">
+                <h3>New Today</h3>
+                <div class="value">--</div> </div>
+        </section>
+
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Inquiry Details</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if(messages.length > 0) { %>
+                        <% messages.forEach(msg => { %>
+                            <tr>
+                                <td style="white-space: nowrap;"><%= msg.created_at.toLocaleDateString() %></td>
+                                <td>
+                                    <strong><%= msg.name %></strong><br>
+                                    <span style="font-size: 0.8rem; color: var(--text-gray)"><%= msg.email %></span>
+                                </td>
+                                <td>
+                                    <span class="subject-tag"><%= msg.subject %></span>
+                                    <p class="msg-text"><%= msg.message %></p>
+                                </td>
+                                <td>
+                                    <button class="actions-btn" title="Delete Message">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-gray);">No messages found.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>

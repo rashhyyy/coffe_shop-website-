@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= product.name %> | The Tavern Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-orange: #b35920; 
+            --dark-bg: #1a1412;        
+            --card-glass: rgba(255, 255, 255, 0.03);
+            --text-light: #f4f4f4;
+            --text-dim: #a0a0a0;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+
+        .logo {
+            background: white;
+            color: var(--primary-orange);
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .nav-links { list-style: none; display: flex; gap: 35px; }
+        .nav-links a { color: white; text-decoration: none; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; opacity: 0.8; }
+        .nav-links a:hover { color: var(--primary-orange); opacity: 1; }
+
+        /* --- MAIN PRODUCT SECTION --- */
+        .product-page {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            padding-top: 120px;
+        }
+
+        .visual-side {
+            background: linear-gradient(135deg, #251d1a 0%, #1a1412 100%);
+            display: flex; justify-content: center;
+            position: sticky; top: 120px;
+            height: calc(100vh - 120px);
+        }
+        
+        .product-img {
+            width: 70%; max-height: 80%;
+            object-fit: contain;
+            filter: drop-shadow(0 30px 50px rgba(0,0,0,0.7));
+            transition: var(--transition);
+        }
+
+        .info-side { padding: 40px 10%; }
+
+        .breadcrumb { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; text-transform: uppercase; }
+        .breadcrumb a { color: var(--text-dim); text-decoration: none; }
+
+        .title { font-family: 'Playfair Display', serif; font-size: 4rem; margin-bottom: 10px; }
+        .price { font-size: 1.8rem; color: var(--primary-orange); font-weight: 600; margin-bottom: 30px; }
+        .description { color: var(--text-dim); margin-bottom: 40px; max-width: 500px; }
+
+        .option-label { display: block; font-weight: 600; margin-bottom: 15px; font-size: 14px; text-transform: uppercase; }
+
+        .size-picker { display: flex; gap: 15px; margin-bottom: 40px; }
+        .size-btn {
+            padding: 12px 25px; border: 1px solid #3d3430;
+            background: transparent; color: white; border-radius: 8px;
+            cursor: pointer; transition: var(--transition);
+        }
+        .size-btn.active { border-color: var(--primary-orange); background: rgba(179, 89, 32, 0.1); }
+
+        .quantity-control {
+            display: flex; align-items: center; background: #251d1a;
+            width: fit-content; border-radius: 12px; padding: 5px; margin-bottom: 40px;
+        }
+        .qty-btn { background: none; border: none; color: white; padding: 10px 20px; cursor: pointer; font-size: 18px; }
+
+        .add-btn {
+            width: 100%; background: var(--primary-orange); color: white;
+            border: none; padding: 20px; border-radius: 12px;
+            font-weight: 600; font-size: 16px; cursor: pointer;
+            display: flex; justify-content: space-between; transition: var(--transition);
+        }
+
+        /* --- Footer --- */
+        .main-footer {
+            background: #000; padding: 60px 8%; text-align: center; color: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <a href="/" class="logo"><i class="fas fa-seedling"></i></a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/menu">Menu</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+        <a href="/cart" class="cart-icon"><i class="fas fa-shopping-cart"></i></a>
+    </nav>
+
+    <main class="product-page">
+        <section class="visual-side">
+            <img src="<%= product.image ? '/images/' + product.image : '/images/coffee.jpeg' %>" alt="<%= product.name %>" class="product-img">
+        </section>
+
+        <section class="info-side">
+            <div class="breadcrumb">
+                <a href="/">Home</a> / <a href="/menu">Menu</a> / <a href="#"><%= product.category %></a>
+            </div>
+
+            <h1 class="title"><%= product.name %></h1>
+            <p class="price" id="display-price">Rs. <%= product.priceRegular || product.price_reg || 0 %></p>
+            
+            <p class="description">
+                <%= product.description || "Experience our signature comfort cup, crafted with passion at The Tavern." %>
+            </p>
+
+            <% if (product.priceLarge || product.price_large) { %>
+            <label class="option-label">Select Size</label>
+            <div class="size-picker">
+                <button class="size-btn active" onclick="updatePrice(<%= product.priceRegular || product.price_reg || 0 %>, this)">Regular</button>
+                <button class="size-btn" onclick="updatePrice(<%= product.priceLarge || product.price_large || 0 %>, this)">Large</button>
+            </div>
+            <% } %>
+
+            <label class="option-label">Quantity</label>
+            <div class="quantity-control">
+                <button class="qty-btn" onclick="updateQty(-1)">-</button>
+                <span id="qty-val">1</span>
+                <button class="qty-btn" onclick="updateQty(1)">+</button>
+            </div>
+
+            <form action="/cart/add" method="POST">
+                <input type="hidden" name="productId" value="<%= product.id %>">
+                <input type="hidden" name="quantity" id="form-qty" value="1">
+                <button type="submit" class="add-btn">
+                    <span>Add to Cart</span>
+                    <span id="total-price">Rs. <%= product.priceRegular || product.price_reg || 0 %></span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 The Tavern Coffee Co. Sri Lanka. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let quantity = 1;
+        let currentUnitPrice = <%= product.priceRegular || product.price_reg || 0 %>;
+
+        function updatePrice(price, btn) {
+            currentUnitPrice = price;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateDisplay();
+        }
+
+        function updateQty(change) {
+            quantity += change;
+            if (quantity < 1) quantity = 1;
+            document.getElementById('qty-val').innerText = quantity;
+            document.getElementById('form-qty').value = quantity;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const total = (currentUnitPrice * quantity).toFixed(2);
+            document.getElementById('display-price').innerText = `Rs. ${currentUnitPrice}`;
+            document.getElementById('total-price').innerText = `Rs. ${total}`;
+        }
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 30) {
+                navbar.style.background = 'rgba(26, 15, 10, 0.95)';
+            } else {
+                navbar.style.background = 'transparent';
+            }
+        });
+    </script>
+</body>
+</html>

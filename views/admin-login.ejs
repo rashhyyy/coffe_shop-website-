@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login | The Tavern</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: rgba(36, 28, 20, 0.95);
+            --surface-2: rgba(255,255,255,0.05);
+            --border: rgba(255,255,255,0.12);
+            --accent: #a6511d;
+            --text: #f5f2ee;
+            --muted: #b4aca2;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; background: radial-gradient(circle at top, rgba(166,81,29,0.2), transparent 35%), linear-gradient(180deg, #1b1210 0%, #0f0b09 100%); color: var(--text); font-family: Inter, sans-serif; display: flex; align-items: center; justify-content: center; padding: 30px; }
+        .login-shell { width: min(520px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 24px 80px rgba(0,0,0,0.35); overflow: hidden; }
+        .login-header { padding: 30px 32px 24px; border-bottom: 1px solid var(--border); }
+        .login-header h1 { font-size: 2rem; margin-bottom: 10px; }
+        .login-header p { color: var(--muted); line-height: 1.6; }
+        .login-body { padding: 30px 32px 36px; }
+        .login-form { display: grid; gap: 18px; }
+        .field { display: grid; gap: 8px; }
+        .field label { font-size: 0.85rem; color: var(--muted); }
+        .field input { width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--text); border-radius: 14px; padding: 14px 16px; font-size: 0.95rem; }
+        .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(166,81,29,0.14); }
+        .login-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .btn-primary { background: var(--accent); color: white; border: none; padding: 14px 26px; border-radius: 14px; font-weight: 700; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+        .btn-primary:hover { transform: translateY(-1px); background: #be6a36; }
+        .hint { color: var(--muted); font-size: 0.85rem; }
+        .error-box { border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); padding: 18px; color: #ffb1a2; }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <div class="login-header">
+            <h1>Admin Access</h1>
+            <p>Enter the special name, email, and password to continue to the admin dashboard.</p>
+        </div>
+        <div class="login-body">
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="error-box"><%= error %></div>
+            <% } %>
+            <form class="login-form" action="/admin-login" method="POST">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" type="text" value="<%= typeof name !== 'undefined' ? name : '' %>" placeholder="Admin name" required />
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" value="<%= typeof email !== 'undefined' ? email : '' %>" placeholder="admin@example.com" required />
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="Enter password" required />
+                </div>
+                <div class="login-footer">
+                    <span class="hint">This protects direct admin access.</span>
+                    <button class="btn-primary" type="submit">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

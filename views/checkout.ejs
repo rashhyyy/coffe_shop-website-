@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | The Tavern Coffee House</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-coffee: #1a120f;
+            --accent-orange: #b55d21;
+            --primary-orange: #b55d21;
+            --card-bg: #ffffff;
+            --text-dark: #2c1e1a;
+            --text-muted: #666;
+            --border-color: #e0e0e0;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-coffee);
+            background-image: linear-gradient(rgba(26, 18, 15, 0.95), rgba(26, 18, 15, 0.95)), 
+                              url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=1920');
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--text-dark);
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: rgba(26, 15, 10, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            background: white;
+            color: var(--primary-orange);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links li { position: relative; }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            opacity: 0.8;
+            padding: 10px 0;
+            display: block;
+        }
+
+        .nav-links a:hover { opacity: 1; color: var(--primary-orange); }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(38, 22, 14, 0.95);
+            backdrop-filter: blur(10px);
+            min-width: 160px;
+            list-style: none;
+            border-radius: 12px;
+            padding: 15px 0;
+            border: 1px solid var(--border);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .nav-links li:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            padding: 8px 25px !important;
+            text-transform: capitalize !important;
+            opacity: 0.7 !important;
+        }
+
+        .cart-icon { color: white; font-size: 1.2rem; cursor: pointer; }
+
+        /* --- Checkout Layout --- */
+        .checkout-container {
+            max-width: 1200px;
+            margin: 60px auto 100px; 
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+        }
+
+        .checkout-section {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+            color: var(--primary-coffee);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .input-group { margin-bottom: 15px; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .option-box {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .option-box.active {
+            border-color: var(--accent-orange);
+            background: #fffcf9;
+        }
+
+        .option-box input { width: auto; margin-right: 15px; }
+
+        .summary-card {
+            background: #fdfdfd;
+            padding: 30px;
+            border-radius: 12px;
+            position: sticky;
+            top: 100px; 
+            height: fit-content;
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-img {
+            width: 70px; height: 70px;
+            background: #eee; border-radius: 8px; object-fit: cover;
+        }
+
+        .price-line { display: flex; justify-content: space-between; margin: 12px 0; }
+
+        .total-line {
+            border-top: 2px solid var(--primary-coffee);
+            margin-top: 20px; padding-top: 20px;
+            font-size: 1.3rem; font-weight: 700;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            background: var(--accent-orange);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        .place-order-btn:hover { background: #964b1a; }
+
+        /* Footer */
+        .main-footer {
+            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)), url('/images/footer.jpeg') center/cover;
+            padding: 80px 8% 40px;
+            border-top: 1px solid var(--glass-border);
+            color: #d1c1b1;
+            position: relative;
+            width: 100%;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .footer-logo-section .logo {
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+            border: 1px solid var(--glass-border);
+        }
+
+        .social-links a:hover {
+            background: var(--primary-orange);
+            transform: translateY(-3px);
+        }
+
+        .footer-heading {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .footer-links a {
+            color: #d1c1b1;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-orange);
+            padding-left: 5px;
+        }
+
+        .footer-links .dropdown-menu {
+            bottom: 100%;
+            top: auto;
+            margin-bottom: 10px;
+        }
+
+        .contact-info {
+            list-style: none;
+        }
+
+        .contact-info li {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .contact-info i {
+            color: var(--primary-orange);
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .opening-hours p {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            max-width: 250px;
+        }
+
+        .footer-bottom {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 { font-size: 3.5rem; }
+            .club-card { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .social-links { justify-content: center; }
+            .contact-info li { justify-content: center; }
+            .opening-hours p { margin: 10px auto; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <a href="/" class="logo"><i class="fas fa-seedling"></i></a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li>
+                <a href="/menu">Menu</a>
+                <ul class="dropdown-menu">
+                    <li><a href="/menu/espresso">Espresso</a></li>
+                    <li><a href="/menu/latte">Latte</a></li>
+                    <li><a href="/menu/cold-brew">Cold Brew</a></li>
+                </ul>
+            </li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/location">Location</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+        <a href="/cart" class="cart-icon"><i class="fas fa-shopping-cart"></i></a>
+    </nav>
+
+    <div class="checkout-container">
+        <header><h1>Checkout</h1></header>
+
+        <% if (orderSuccess) { %>
+            <div style="background: rgba(46, 204, 113, 0.1); border: 2px solid #2ecc71; border-radius: 15px; padding: 60px 40px; text-align: center; color: #2ecc71; grid-column: 1/-1;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px;"><i class="fas fa-check-circle"></i> Order Placed Successfully!</h2>
+                <p style="font-size: 1.1rem; margin-bottom: 30px; color: #d1c1b1;">Thank you for your order! We'll prepare your items and contact you soon.</p>
+                <div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+                    <p style="color: #a0a0a0; margin-bottom: 10px;">Order Details:</p>
+                    <p style="color: #d1c1b1; font-weight: 600;"><%= orderDetails.firstName %> <%= orderDetails.lastName %></p>
+                    <p style="color: #a0a0a0; font-size: 0.9rem;"><%= orderDetails.email %></p>
+                    <p style="color: #a0a0a0; font-size: 0.9rem;"><%= orderDetails.phone %></p>
+                    <p style="color: #d1c1b1; margin-top: 20px; font-size: 1.2rem;">Total: <strong style="color: #b55d21;">Rs. <%= orderDetails.totalAmount.toFixed(2) %></strong></p>
+                </div>
+                <a href="/" style="display: inline-block; background: #b55d21; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: 0.3s;">
+                    Back to Home
+                </a>
+            </div>
+        <% } else { %>
+
+        <form action="/place-order" method="POST" class="main-form" id="checkoutForm">
+            <section class="checkout-section">
+                <h2><i class="fas fa-envelope"></i> Contact Information</h2>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="you@example.com" required>
+                </div>
+            </section>
+
+            <section class="checkout-section">
+                <h2><i class="fas fa-truck"></i> Delivery Details</h2>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>First Name</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Last Name</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    <div class="input-group full-width">
+                        <label>Address</label>
+                        <input type="text" name="address" placeholder="Street name and house number" required>
+                    </div>
+                    <div class="input-group"><label>City</label><input type="text" name="city" required></div>
+                    <div class="input-group">
+                        <label>State</label>
+                        <select name="state">
+                            <option value="Western">Western Province</option>
+                            <option value="Central">Central Province</option>
+                            <option value="Southern">Southern Province</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>ZIP Code</label><input type="text" name="zip" required></div>
+                    <div class="input-group"><label>Phone</label><input type="tel" name="phone" required></div>
+                </div>
+            </section>
+
+            <section class="checkout-section">
+                <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+                <div class="option-box active" onclick="selectPayment(this)">
+                    <input type="radio" name="paymentMethod" value="credit_card" checked>
+                    <div>
+                        <strong>Credit Card</strong>
+                        <p style="font-size: 0.8rem; color: #777;">Secure encrypted payment</p>
+                    </div>
+                </div>
+                <div class="option-box" onclick="selectPayment(this)">
+                    <input type="radio" name="paymentMethod" value="cod">
+                    <div><strong>Cash on Delivery</strong></div>
+                </div>
+            </section>
+        </form>
+
+        <aside>
+            <div class="checkout-section summary-card">
+                <h2>Order Summary</h2>
+                
+                <% if (cartItems && cartItems.length > 0) { %>
+                    <% cartItems.forEach(item => { %>
+                        <div class="product-item">
+                            <img src="/images/<%= item.image %>" class="product-img" alt="<%= item.name %>">
+                            <div class="product-info">
+                                <h4><%= item.name %> (x<%= item.quantity %>)</h4>
+                                <p><%= item.customization || 'Standard' %></p>
+                            </div>
+                            <div style="margin-left: auto; font-weight: 600;">Rs. <%= (item.price * item.quantity).toFixed(2) %></div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p>Your cart is empty.</p>
+                <% } %>
+
+                <div class="price-calculations">
+                    <div class="price-line"><span>Subtotal</span><span>Rs. <%= subtotal.toFixed(2) %></span></div>
+                    <div class="price-line"><span>Shipping</span><span>Rs. <%= shipping.toFixed(2) %></span></div>
+                    <div class="price-line total-line"><span>Total</span><span>Rs. <%= total.toFixed(2) %></span></div>
+                </div>
+                
+                <button type="submit" form="checkoutForm" class="place-order-btn" onclick="showLoading(this)">PLACE ORDER</button>
+            </div>
+        </aside>
+        <% } %>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-logo-section">
+                <a href="index.html" class="logo"><i class="fas fa-seedling"></i></a>
+                <p>Your daily destination for premium coffee, artisanal pastries, and a warm community atmosphere. Sourced ethically, brewed passionately.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.pinterest.com" target="_blank"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-nav-section">
+                <h3 class="footer-heading">Quick Links</h3>
+                <ul class="footer-links">
+    <li><a href="/">Home</a></li>
+    <li class="has-dropdown">
+        <a href="/menu">Menu <i class="fas fa-chevron-up" style="font-size: 0.7rem; margin-left: 5px;"></i></a>
+        <ul class="dropdown-menu">
+            <li><a href="/menu/espresso">Espresso</a></li>
+            <li><a href="/menu/latte">Latte</a></li>
+            <li><a href="/menu/coldbrew">Cold Brew</a></li>
+            <li><a href="/menu/bakery">Bakery Items</a></li>
+        </ul>
+    </li>
+    <li><a href="/about">About Us</a></li>
+    <li><a href="/location">Find Us</a></li>
+    <li><a href="/contact">Contact</a></li>
+</ul>
+            </div>
+
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Contact Us</h3>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Coffee Lane, Brew City</li>
+                    <li><i class="fas fa-phone"></i> +1 (234) 567-890</li>
+                    <li><i class="fas fa-envelope"></i> hello@thetavern.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Opening Hours</h3>
+                <div class="opening-hours">
+                    <p><span>Mon - Fri:</span> <span>7am - 8pm</span></p>
+                    <p><span>Saturday:</span> <span>8am - 9pm</span></p>
+                    <p><span>Sunday:</span> <span>8am - 6pm</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 The Zestora Coffee Shop. All rights reserved.</p>
+        </div>
+    </footer>
+
+   <script>
+        // Modal Logic
+        const modal = document.getElementById('modalOverlay');
+        const openBtn = document.getElementById('exploreBtn');
+        const closeBtn = document.getElementById('closeModal');
+
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.style.position = 'fixed';
+                navbar.style.top = '0';
+                navbar.style.background = 'rgba(26, 15, 10, 0.95)';
+                navbar.style.padding = '15px 8%';
+                navbar.style.boxShadow = '0 5px 20px rgba(0,0,0,0.3)';
+            } else {
+                navbar.style.position = 'absolute';
+                navbar.style.background = 'transparent';
+                navbar.style.padding = '20px 8%';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+
+        function showLoading(btn) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    btn.style.opacity = '0.7';
+    btn.style.pointerEvents = 'none';
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management | The Tavern</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --primary-orange: #b55d21;
+            --primary-glow: rgba(181, 93, 33, 0.2);
+            --text-gray: #888888;
+            --text-light: #f5f5f5;
+            --status-pending: #ffc107;
+            --status-preparing: #17a2b8;
+            --status-completed: #28a745;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+
+        
+      
+
+
+        /* Sidebar Spacer */
+        .sidebar-spacer {
+            width: var(--sidebar-width);
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: calc(100vw - var(--sidebar-width));
+        }
+
+        /* Header Enhancements */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--status-completed);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--status-completed);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+
+        .page-title h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modernized Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-orange);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 100px; height: 100px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            opacity: 0.5;
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+            color: var(--primary-orange);
+            margin-bottom: 15px;
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-info .value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+            color: #fff;
+        }
+
+        /* Orders Container */
+        .orders-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .table-controls {
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-bar {
+            position: relative;
+            width: 350px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            background: #252525;
+            border: 1px solid transparent;
+            padding: 12px 15px 12px 45px;
+            border-radius: 12px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-orange);
+            outline: none;
+            background: #2a2a2a;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 20px;
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .order-id {
+            font-family: monospace;
+            color: var(--primary-orange);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .customer-name {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .order-items {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            font-style: italic;
+        }
+
+        .amount-col {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .badge-pending { background: rgba(255, 193, 7, 0.1); color: var(--status-pending); border: 1px solid rgba(255, 193, 7, 0.2); }
+        .badge-preparing { background: rgba(23, 162, 184, 0.1); color: var(--status-preparing); border: 1px solid rgba(23, 162, 184, 0.2); }
+        .badge-completed { background: rgba(40, 167, 69, 0.1); color: var(--status-completed); border: 1px solid rgba(40, 167, 69, 0.2); }
+
+        .time-col {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary-orange);
+            color: white;
+            border-color: var(--primary-orange);
+            transform: scale(1.1);
+        }
+
+        .btn-view:hover { background: #333; color: white; border-color: #444; }
+
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-spacer { width: 0; display: none; }
+            .main-content { padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .search-bar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+   
+
+    <div class="sidebar-spacer"></div>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div class="page-title">
+                <h1>Orders Management</h1>
+                <p>Track and process "The Tavern" orders in real-time.</p>
+            </div>
+            <div class="live-indicator">
+                <div class="pulse-dot"></div>
+                LIVE UPDATES
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-receipt stat-icon"></i>
+                <div class="stat-info">
+                    <h3>Total Orders</h3>
+                    <div class="value"><%= typeof totalOrders !== 'undefined' ? totalOrders : 0 %></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock stat-icon" style="color: var(--status-pending)"></i>
+                <div class="stat-info">
+                    <h3>Pending Tasks</h3>
+                    <div class="value" style="color: var(--status-pending)"><%= typeof pendingOrders !== 'undefined' ? pendingOrders : 0 %></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-wallet stat-icon" style="color: var(--status-completed)"></i>
+                <div class="stat-info">
+                    <h3>Total Revenue</h3>
+                    <div class="value">Rs. <%= typeof totalIncome !== 'undefined' ? Number(totalIncome).toLocaleString(undefined, {minimumFractionDigits: 2}) : '0.00' %></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="orders-container">
+            <div class="table-controls">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search Order ID, name, or status..." onkeyup="filterTable(this)">
+                </div>
+                <button class="btn-icon" onclick="location.reload()" title="Sync Orders">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Order Ref</th>
+                        <th>Customer Details</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Order Time</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (orders && orders.length > 0) { %>
+                        <% orders.forEach(order => { %>
+                            <% const status = order.status || 'Pending';
+                               let badgeClass = 'badge-pending';
+                               if (status.toLowerCase() === 'preparing') {
+                                   badgeClass = 'badge-preparing';
+                               } else if (status.toLowerCase() === 'completed') {
+                                   badgeClass = 'badge-completed';
+                               }
+                            %>
+                        <tr>
+                            <td><span class="order-id">#<%= order.order_number %></span></td>
+                            <td>
+                                <span class="customer-name"><%= order.customer_name %></span>
+                                <span class="order-items"><%= order.items || 'Standard Brew' %></span>
+                            </td>
+                            <td class="amount-col">Rs. <%= Number(order.total).toFixed(2) %></td>
+                            <td><span class="badge <%= badgeClass %>"><%= status %></span></td>
+                            <td class="time-col">
+                                <%= order.created_at ? new Date(order.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Just now' %>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <% if(status.toLowerCase() !== 'completed') { %>
+                                        <% const nextStatus = status.toLowerCase() === 'pending' ? 'preparing' : 'completed'; %>
+                                        <% const icon = status.toLowerCase() === 'pending' ? 'fa-coffee' : 'fa-check'; %>
+                                        <button class="btn-icon" onclick="updateStatus(this, '<%= nextStatus %>')" title="Move to <%= nextStatus %>">
+                                            <i class="fas <%= icon %>"></i>
+                                        </button>
+                                    <% } %>
+                                    <a class="btn-icon btn-view" href="/orders/<%= order.id %>" title="View Order Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="6" style="text-align:center; color: var(--text-gray); padding: 60px 0;">
+                                <i class="fas fa-mug-hot" style="font-size: 2rem; display: block; margin-bottom: 15px; opacity: 0.2;"></i>
+                                No active orders right now.
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        // Real-time local filtering
+        function filterTable(input) {
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelector("#ordersTable tbody").rows;
+
+            for (let i = 0; i < rows.length; i++) {
+                const text = rows[i].textContent.toUpperCase();
+                rows[i].style.display = text.includes(filter) ? "" : "none";
+            }
+        }
+
+        // Status Transition Logic
+        function updateStatus(btn, newStatus) {
+            const row = btn.closest('tr');
+            const badge = row.querySelector('.badge');
+            
+            // Visual feedback
+            btn.style.opacity = '0.5';
+            btn.style.pointerEvents = 'none';
+
+            // Simulation of transition
+            setTimeout(() => {
+                if(newStatus === 'completed') {
+                    badge.className = 'badge badge-completed';
+                    badge.textContent = 'Completed';
+                    btn.remove(); // Remove transition button on completion
+                } else if (newStatus === 'preparing') {
+                    badge.className = 'badge badge-preparing';
+                    badge.textContent = 'Preparing';
+                    btn.innerHTML = '<i class="fas fa-check"></i>';
+                    btn.style.opacity = '1';
+                    btn.style.pointerEvents = 'auto';
+                    btn.setAttribute('onclick', "updateStatus(this, 'completed')");
+                }
+                console.log(`The Tavern: Order status synced to ${newStatus}`);
+            }, 400);
+            
+            // Integration Note: Here is where you add your fetch() call to update the database
+        }
+    </script>
+</body>
+</html>

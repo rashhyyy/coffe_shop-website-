@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | The Tavern Coffee House</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-orange: #a6511d;
+            --dark-brown: #1a0f0a;
+            --mid-brown: #26160e;
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-white: #ffffff;
+            --input-bg: #151515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-brown);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        
+        /* --- Navbar --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.4s ease;
+        }
+
+        .logo {
+            background: white;
+            color: var(--primary-orange);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links li {
+            position: relative;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            opacity: 0.8;
+            padding: 10px 0;
+            display: block;
+        }
+
+        .nav-links a:hover { opacity: 1; color: var(--primary-orange); }
+
+        /* --- Dropdown Logic --- */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--mid-brown);
+            min-width: 160px;
+            list-style: none;
+            border-radius: 12px;
+            padding: 15px 0;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-links li:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu li {
+            width: 100%;
+        }
+
+        .dropdown-menu a {
+            padding: 8px 25px !important;
+            text-transform: capitalize !important;
+            font-size: 0.9rem !important;
+            opacity: 0.7 !important;
+        }
+
+        .dropdown-menu a:hover {
+            opacity: 1 !important;
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Footer Dropdown Specifics */
+        .footer-links .has-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .footer-links .has-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-10px);
+            bottom: 100%;
+            top: auto;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .action-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+            cursor: pointer;
+        }
+
+        .action-icon:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--primary-orange);
+        }
+
+        .profile-icon i,
+        .cart-icon i {
+            font-size: 1rem;
+        }
+
+        .cart-icon {
+            font-size: 1.2rem;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 90vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .breadcrumb span { color: #ddd; }
+        .breadcrumb .separator { color: #bbb; font-size: 1.2rem; }
+
+        /* --- Get In Touch Section --- */
+        .get-in-touch {
+            padding: 100px 10%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            background-color: var(--dark-brown);
+        }
+
+        .contact-content h4 {
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-content h4::before {
+            content: "";
+            width: 30px;
+            height: 1px;
+            background: var(--primary-orange);
+        }
+
+        .contact-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+        }
+
+        .contact-content p.description {
+            font-size: 0.95rem;
+            opacity: 0.7;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .info-box {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .info-box i {
+            color: var(--primary-orange);
+            font-size: 1.2rem;
+            margin-top: 5px;
+        }
+
+        .info-box h5 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .info-box p {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            line-height: 1.4;
+        }
+
+        .social-follow {
+            margin-top: 30px;
+        }
+
+        .social-follow p {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-icons a {
+            color: var(--text-white);
+            opacity: 0.6;
+            transition: 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .social-icons a:hover {
+            opacity: 1;
+            color: var(--primary-orange);
+        }
+
+        /* --- Form Styling --- */
+        .form-container h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .form-container p {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 35px;
+        }
+
+        .contact-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        input, textarea {
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            padding: 15px;
+            color: white;
+            border-radius: 4px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-orange);
+        }
+
+        .submit-btn {
+            grid-column: span 2;
+            background: #d4a373;
+            color: #1a0f0a;
+            border: none;
+            padding: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            width: fit-content;
+            padding-inline: 40px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-orange);
+            color: white;
+        }
+
+        /* --- Map Section --- */
+        .map-section {
+            width: 100%;
+            height: 450px;
+            background-color: #000;
+            filter: sepia(80%) hue-rotate(340deg) brightness(80%) contrast(110%);
+        }
+
+        /* Footer */
+        .main-footer {
+            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)), url('/images/footer.jpeg') center/cover;
+            padding: 80px 8% 40px;
+            border-top: 1px solid var(--glass-border);
+            color: #d1c1b1;
+            position: relative;
+            width: 100%;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .footer-logo-section .logo {
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+            border: 1px solid var(--glass-border);
+        }
+
+        .social-links a:hover {
+            background: var(--primary-orange);
+            transform: translateY(-3px);
+        }
+
+        .footer-heading {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .footer-links a {
+            color: #d1c1b1;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-orange);
+            padding-left: 5px;
+        }
+
+        .footer-links .dropdown-menu {
+            bottom: 100%;
+            top: auto;
+            margin-bottom: 10px;
+        }
+
+        .contact-info {
+            list-style: none;
+        }
+
+        .contact-info li {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .contact-info i {
+            color: var(--primary-orange);
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .opening-hours p {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            max-width: 250px;
+        }
+
+        .footer-bottom {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 { font-size: 3.5rem; }
+            .club-card { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .social-links { justify-content: center; }
+            .contact-info li { justify-content: center; }
+            .opening-hours p { margin: 10px auto; }
+        }
+
+
+        /* --- New Animations --- */
+
+/* Initial state for elements before they animate in */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active state triggered by JavaScript */
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Hero Title Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero h1 {
+    animation: fadeInUp 1.2s ease-out forwards;
+}
+
+.breadcrumb {
+    animation: fadeInUp 1.2s ease-out 0.3s forwards;
+    opacity: 0; /* Wait for animation */
+}
+
+/* Staggered Delay for Menu Items */
+.menu-item:nth-child(1) { transition-delay: 0.1s; }
+.menu-item:nth-child(2) { transition-delay: 0.2s; }
+.menu-item:nth-child(3) { transition-delay: 0.3s; }
+.menu-item:nth-child(4) { transition-delay: 0.4s; }
+/* Add more if needed or handle via JS */
+
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="logo"><i class="fas fa-seedling"></i></div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li>
+                <a href="/menu">Menu</a>
+                <ul class="dropdown-menu">
+                    <li><a href="/menu/espresso">Espresso</a></li>
+                    <li><a href="/menu/latte">Latte</a></li>
+                    <li><a href="/menu/coldbrew">Cold Brew</a></li>
+                    <li><a href="/menu/bakery">Bakery Items</a></li>
+                </ul>
+            </li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/location">Location</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="/admin-login" class="action-icon profile-icon" title="Admin access"><i class="fas fa-user"></i></a>
+            <a href="/cart" class="action-icon cart-icon" title="View cart"><i class="fas fa-shopping-cart"></i></a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Contact Us</h1>
+        <div class="breadcrumb">
+            <span>Home</span>
+            <span class="separator">›</span>
+            <span>Contact Us</span>
+        </div>
+    </section>
+
+    <section class="get-in-touch">
+        <div class="contact-content">
+            <h4>Keep Close</h4>
+            <h2>Get In Touch</h2>
+            <p class="description">We value our community and would love to hear from you. Whether you have a question about our blends or want to host an event, our team is here to help.</p>
+            
+            <div class="info-grid">
+                <div class="info-box">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <div>
+                        <h5>Location</h5>
+                        <p>140, Alawwa, Kurunegala,<br>North Western Province, Sri Lanka.</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h5>Phone</h5>
+                        <p>(+94) 71 4666 372<br>(+94) 11 2222 577</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h5>Email</h5>
+                        <p>rushgamage5@gmail.com<br>info@thetavern.com</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h5>Open Hours</h5>
+                        <p>Open 07:00 am IST<br>Closed 08:00 pm IST</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="social-follow">
+                <p>Follow Us</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <h3>Your Details</h3>
+            <p>Let us know how to get back to you.</p>
+            
+            <form class="contact-form" action="/send-message" method="POST">
+                <div class="form-group">
+                    <label>Name*</label>
+                    <input type="text" name="name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address*</label>
+                    <input type="email" name="email" placeholder="email@gmail.com" required>
+                </div>
+                <div class="form-group full">
+                    <label>Subject*</label>
+                    <input type="text" name="subject" placeholder="I'd like to ask about..." required>
+                </div>
+                <div class="form-group full">
+                    <label>Comments / Questions*</label>
+                    <textarea name="message" rows="6" placeholder="Your message here..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Contact Us</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="map" class="map-section">
+        <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3954.912628469396!2d80.1360!3d7.2917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae3195f12e5e7ab%3A0xc3447c2162594685!2sAlawwa!5e0!3m2!1sen!2slk!4v1649293145678!5m2!1sen!2slk" 
+            width="100%" 
+            height="100%" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </section>
+
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-logo-section">
+                <a href="index.html" class="logo"><i class="fas fa-seedling"></i></a>
+                <p>Your daily destination for premium coffee, artisanal pastries, and a warm community atmosphere. Sourced ethically, brewed passionately.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.pinterest.com" target="_blank"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-nav-section">
+                <h3 class="footer-heading">Quick Links</h3>
+                <ul class="footer-links">
+    <li><a href="/">Home</a></li>
+    <li class="has-dropdown">
+        <a href="/menu">Menu <i class="fas fa-chevron-up" style="font-size: 0.7rem; margin-left: 5px;"></i></a>
+        <ul class="dropdown-menu">
+            <li><a href="/menu/espresso">Espresso</a></li>
+            <li><a href="/menu/latte">Latte</a></li>
+            <li><a href="/menu/coldbrew">Cold Brew</a></li>
+            <li><a href="/menu/bakery">Bakery Items</a></li>
+        </ul>
+    </li>
+    <li><a href="/about">About Us</a></li>
+    <li><a href="/location">Find Us</a></li>
+    <li><a href="/contact">Contact</a></li>
+</ul>
+            </div>
+
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Contact Us</h3>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Coffee Lane, Brew City</li>
+                    <li><i class="fas fa-phone"></i> +1 (234) 567-890</li>
+                    <li><i class="fas fa-envelope"></i> hello@thetavern.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Opening Hours</h3>
+                <div class="opening-hours">
+                    <p><span>Mon - Fri:</span> <span>7am - 8pm</span></p>
+                    <p><span>Saturday:</span> <span>8am - 9pm</span></p>
+                    <p><span>Sunday:</span> <span>8am - 6pm</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 The Zestora Coffee Shop. All rights reserved.</p>
+        </div>
+    </footer>
+
+   <script>
+        // Modal Logic
+        const modal = document.getElementById('modalOverlay');
+        const openBtn = document.getElementById('exploreBtn');
+        const closeBtn = document.getElementById('closeModal');
+
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.style.position = 'fixed';
+                navbar.style.top = '0';
+                navbar.style.background = 'rgba(26, 15, 10, 0.95)';
+                navbar.style.padding = '15px 8%';
+                navbar.style.boxShadow = '0 5px 20px rgba(0,0,0,0.3)';
+            } else {
+                navbar.style.position = 'absolute';
+                navbar.style.background = 'transparent';
+                navbar.style.padding = '20px 8%';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

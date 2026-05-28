@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile | The Tavern</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #a6511d;
+            --text: #f7f3ee;
+            --muted: #c1b9ab;
+        }
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; margin: 0; font-family: Inter, sans-serif; color: var(--text); background: radial-gradient(circle at top, rgba(166, 81, 29, 0.18), transparent 30%), linear-gradient(180deg, #19100d 0%, #090606 100%); display: flex; align-items: center; justify-content: center; padding: 30px; }
+        .profile-shell { width: min(580px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 34px; box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+        .profile-header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 24px; }
+        .profile-header h1 { font-size: 2rem; margin: 0; }
+        .note { color: #f0b196; font-size: 0.95rem; line-height: 1.6; }
+        .error-box { background: rgba(255, 96, 96, 0.12); border: 1px solid rgba(255, 96, 96, 0.24); color: #ffb3b3; padding: 18px; border-radius: 16px; margin-bottom: 26px; }
+        .user-form { display: grid; gap: 16px; }
+        .field { display: grid; gap: 8px; }
+        .field label { font-size: 0.85rem; color: var(--muted); }
+        .field input { width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text); padding: 14px 16px; font-size: 0.95rem; }
+        .field input:focus { outline: none; border-color: rgba(166,81,29,0.8); box-shadow: 0 0 0 3px rgba(166,81,29,0.12); }
+        .button-row { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+        .btn-secondary, .btn-primary { border: none; border-radius: 14px; padding: 14px 24px; cursor: pointer; font-weight: 700; }
+        .btn-secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #c46f41; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+        .info-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 20px; }
+        .info-card h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); }
+        .info-card p { margin: 0; line-height: 1.7; }
+    </style>
+</head>
+<body>
+    <div class="profile-shell">
+        <div class="profile-header">
+            <div>
+                <h1>User Profile</h1>
+                <p class="note">Only the special admin credentials can open the dashboard. Invalid entries are redirected here.</p>
+            </div>
+            <div class="btn-secondary"><i class="fas fa-user-check"></i>&nbsp; User</div>
+        </div>
+
+        <% if (typeof message !== 'undefined' && message) { %>
+            <div class="error-box"><%= message %></div>
+        <% } %>
+
+        <form class="user-form">
+            <div class="field">
+                <label>Name</label>
+                <input type="text" value="<%= user.name %>" readonly />
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" value="<%= user.email %>" readonly />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" value="<%= user.password %>" readonly />
+            </div>
+            <div class="field">
+                <label>Confirm Password</label>
+                <input type="password" value="<%= user.confirmPassword %>" readonly />
+            </div>
+        </form>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>What happened?</h3>
+                <p>Your login attempt did not match the registered admin credentials, so access to the admin dashboard was denied.</p>
+            </div>
+            <div class="info-card">
+                <h3>Next step</h3>
+                <p>Use the profile icon again to retry admin access, or return to the public site.</p>
+            </div>
+        </div>
+
+        <div class="button-row">
+            <a href="/" class="btn-secondary">Back to Home</a>
+            <a href="/admin-login" class="btn-primary">Try Admin Login</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | The Tavern Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-orange: #b35920; 
+            --dark-bg: #1a1412;        
+            --panel-dark: #261e1b;
+            --text-light: #f4f4f4;
+            --text-dim: #a0a0a0;
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+         /* --- Navbar --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.4s ease;
+        }
+
+        .logo {
+            background: white;
+            color: var(--primary-orange);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links li {
+            position: relative;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            opacity: 0.8;
+            padding: 10px 0;
+            display: block;
+        }
+
+        .nav-links a:hover { opacity: 1; color: var(--primary-orange); }
+
+        /* --- Dropdown Logic --- */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--mid-brown);
+            min-width: 160px;
+            list-style: none;
+            border-radius: 12px;
+            padding: 15px 0;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-links li:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu li {
+            width: 100%;
+        }
+
+        .dropdown-menu a {
+            padding: 8px 25px !important;
+            text-transform: capitalize !important;
+            font-size: 0.9rem !important;
+            opacity: 0.7 !important;
+        }
+
+        .dropdown-menu a:hover {
+            opacity: 1 !important;
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Footer Dropdown Specifics */
+        .footer-links .has-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .footer-links .has-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-10px);
+            bottom: 100%;
+            top: auto;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .action-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+            cursor: pointer;
+        }
+
+        .action-icon:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--primary-orange);
+        }
+
+        .profile-icon i,
+        .cart-icon i {
+            font-size: 1rem;
+        }
+
+        .cart-icon {
+            font-size: 1.2rem;
+        }
+
+
+        
+        /* --- Cart Container --- */
+        .cart-wrapper {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 120px 5% 0;
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 40px;
+        }
+
+        .cart-items-section { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+        }
+
+        td { padding: 25px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+        .prod-info { display: flex; align-items: center; gap: 15px; }
+        .prod-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #251d1a; }
+        .remove-item { color: #ff4d4d; cursor: pointer; font-size: 18px; margin-right: 15px; background: none; border: none; }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            background: #251d1a;
+            width: fit-content;
+            border-radius: 5px;
+            padding: 5px;
+        }
+        .qty-btn { background: none; border: none; color: white; padding: 5px 10px; cursor: pointer; }
+        .qty-val { width: 30px; text-align: center; font-size: 14px; }
+
+        .coupon-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .coupon-input {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            color: white;
+            border-radius: 5px;
+            flex-grow: 1;
+        }
+        .btn-outline {
+            border: 1px solid var(--text-light);
+            background: transparent;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-outline:hover { background: white; color: black; }
+
+        /* Right Side: Totals Card */
+        .cart-totals-card {
+            background: var(--panel-dark);
+            padding: 40px;
+            border-radius: 15px;
+            height: fit-content;
+        }
+
+        .cart-totals-card h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .shipping-options { text-align: right; }
+        .shipping-options label { display: block; margin-bottom: 10px; cursor: pointer; font-size: 13px; }
+        .shipping-options input { margin-left: 10px; accent-color: var(--primary-orange); }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+        .checkout-btn:hover { background: #cf6927; transform: translateY(-2px); }
+
+        @media (max-width: 900px) {
+            .cart-wrapper { grid-template-columns: 1fr; padding-top: 100px; }
+        }
+
+        /* Footer */
+        .main-footer {
+            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)), url('/images/footer.jpeg') center/cover;
+            padding: 80px 8% 40px;
+            border-top: 1px solid var(--glass-border);
+            color: #d1c1b1;
+            position: relative;
+            width: 100%;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .footer-logo-section .logo {
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+            border: 1px solid var(--glass-border);
+        }
+
+        .social-links a:hover {
+            background: var(--primary-orange);
+            transform: translateY(-3px);
+        }
+
+        .footer-heading {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .footer-links a {
+            color: #d1c1b1;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-orange);
+            padding-left: 5px;
+        }
+
+        .footer-links .dropdown-menu {
+            bottom: 100%;
+            top: auto;
+            margin-bottom: 10px;
+        }
+
+        .contact-info {
+            list-style: none;
+        }
+
+        .contact-info li {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .contact-info i {
+            color: var(--primary-orange);
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .opening-hours p {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            max-width: 250px;
+        }
+
+        .footer-bottom {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 { font-size: 3.5rem; }
+            .club-card { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .social-links { justify-content: center; }
+            .contact-info li { justify-content: center; }
+            .opening-hours p { margin: 10px auto; }
+        }
+
+    </style>
+</head>
+<body>
+
+    
+
+    <nav class="navbar" id="navbar">
+        <div class="logo"><i class="fas fa-seedling"></i></div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li>
+                <a href="/menu">Menu</a>
+                <ul class="dropdown-menu">
+                    <li><a href="/menu/espresso">Espresso</a></li>
+                    <li><a href="/menu/latte">Latte</a></li>
+                    <li><a href="/menu/coldbrew">Cold Brew</a></li>
+                    <li><a href="/menu/bakery">Bakery Items</a></li>
+                </ul>
+            </li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/location">Location</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="/admin-login" class="action-icon profile-icon" title="Admin access"><i class="fas fa-user"></i></a>
+            <a href="/cart" class="action-icon cart-icon" title="View cart"><i class="fas fa-shopping-cart"></i></a>
+        </div>
+    </nav>
+
+    <div class="cart-wrapper">
+        <div class="cart-items-section">
+            <% if (cartItems.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-table-body">
+                        <% cartItems.forEach(item => { %>
+                            <tr data-id="<%= item.id %>">
+                                <td>
+                                    <div class="prod-info">
+                                        <form action="/cart/remove" method="POST" style="display:inline;">
+                                            <input type="hidden" name="productId" value="<%= item.id %>">
+                                            <button type="submit" class="remove-item" title="Remove item">&times;</button>
+                                        </form>
+                                        <a href="/item-details/<%= item.id %>" class="cart-item-link">
+                                            <img src="/images/<%= item.image %>" alt="<%= item.name %>" class="prod-img">
+                                            <span><%= item.name %></span>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>Rs. <%= item.price %></td>
+                                <td>
+                                    <div class="qty-box">
+                                        <button class="qty-btn" onclick="updateItemQty(this, -1, <%= item.id %>)">-</button>
+                                        <span class="qty-val"><%= item.quantity %></span>
+                                        <button class="qty-btn" onclick="updateItemQty(this, 1, <%= item.id %>)">+</button>
+                                    </div>
+                                </td>
+                                <td class="item-subtotal">Rs. <%= (item.price * item.quantity).toFixed(2) %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <div style="text-align: center; padding: 50px;">
+                    <h3>Your cart is empty</h3>
+                    <a href="/menu" class="btn-outline" style="display: inline-block; margin-top: 20px; text-decoration: none;">Return to Menu</a>
+                </div>
+            <% } %>
+
+            <div class="coupon-section">
+                <input type="text" class="coupon-input" placeholder="Coupon code">
+                <button class="btn-outline">Apply coupon</button>
+                <button class="btn-outline" style="margin-left: auto;" onclick="location.reload()">Update cart</button>
+            </div>
+        </div>
+
+        <div class="cart-totals-card">
+            <h2>Cart totals</h2>
+            
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="summary-subtotal">Rs. <%= totalAmount.toFixed(2) %></span>
+            </div>
+
+            <div class="summary-row" style="align-items: flex-start; border-bottom: none;">
+                <span>Shipment</span>
+                <div class="shipping-options">
+                    <label>Flat rate: <strong>Rs. 500.00</strong> <input type="radio" name="ship" value="500" checked onchange="calculateTotal()"></label>
+                    <label>In-Store Pickup <input type="radio" name="ship" value="0" onchange="calculateTotal()"></label>
+                    <p style="font-size: 11px; color: var(--text-dim); margin-top: 10px;">Shipping to Sri Lanka.</p>
+                </div>
+            </div>
+
+            <div class="total-row">
+                <span>Total</span>
+                <span id="final-total" style="color: var(--primary-orange);">Rs. <%= (totalAmount + 500).toFixed(2) %></span>
+            </div>
+
+            <a href="/checkout">
+                <button class="checkout-btn">Proceed to checkout &nbsp; <i class="fas fa-arrow-right"></i></button>
+            </a>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-logo-section">
+                <a href="index.html" class="logo"><i class="fas fa-seedling"></i></a>
+                <p>Your daily destination for premium coffee, artisanal pastries, and a warm community atmosphere. Sourced ethically, brewed passionately.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.pinterest.com" target="_blank"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-nav-section">
+                <h3 class="footer-heading">Quick Links</h3>
+                <ul class="footer-links">
+    <li><a href="/">Home</a></li>
+    <li class="has-dropdown">
+        <a href="/menu">Menu <i class="fas fa-chevron-up" style="font-size: 0.7rem; margin-left: 5px;"></i></a>
+        <ul class="dropdown-menu">
+            <li><a href="/menu/espresso">Espresso</a></li>
+            <li><a href="/menu/latte">Latte</a></li>
+            <li><a href="/menu/coldbrew">Cold Brew</a></li>
+            <li><a href="/menu/bakery">Bakery Items</a></li>
+        </ul>
+    </li>
+    <li><a href="/about">About Us</a></li>
+    <li><a href="/location">Find Us</a></li>
+    <li><a href="/contact">Contact</a></li>
+</ul>
+            </div>
+
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Contact Us</h3>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Coffee Lane, Brew City</li>
+                    <li><i class="fas fa-phone"></i> +1 (234) 567-890</li>
+                    <li><i class="fas fa-envelope"></i> hello@thetavern.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-heading">Opening Hours</h3>
+                <div class="opening-hours">
+                    <p><span>Mon - Fri:</span> <span>7am - 8pm</span></p>
+                    <p><span>Saturday:</span> <span>8am - 9pm</span></p>
+                    <p><span>Sunday:</span> <span>8am - 6pm</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 The Zestora Coffee Shop. All rights reserved.</p>
+        </div>
+    </footer>
+
+   <script>
+        // Modal Logic
+        const modal = document.getElementById('modalOverlay');
+        const openBtn = document.getElementById('exploreBtn');
+        const closeBtn = document.getElementById('closeModal');
+
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.style.position = 'fixed';
+                navbar.style.top = '0';
+                navbar.style.background = 'rgba(26, 15, 10, 0.95)';
+                navbar.style.padding = '15px 8%';
+                navbar.style.boxShadow = '0 5px 20px rgba(0,0,0,0.3)';
+            } else {
+                navbar.style.position = 'absolute';
+                navbar.style.background = 'transparent';
+                navbar.style.padding = '20px 8%';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
